@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Клиенты | РЖД-ТехСервис</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
+    />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="header">
+        <a href="/" class="logo">
+          <div class="logo-mark"></div>
+          <span class="logo-text">РЖД-ТС</span>
+        </a>
+
+        <nav class="nav">
+          <a href="/dashboard.html" class="nav-item">Дашборд</a>
+          <a href="/projects.html" class="nav-item">Проекты</a>
+          <a href="/customers.html" class="nav-item active">Клиенты</a>
+          <a href="/tasks.html" class="nav-item">Задачи</a>
+          <a href="/expenses.html" class="nav-item">Расходы</a>
+          <a href="/websites.html" class="nav-item">Сайты</a>
+          <a href="/" class="nav-item" onclick="logout()">Выйти</a>
+        </nav>
+      </header>
+
+      <main class="main">
+        <div
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+          "
+        >
+          <h2>Клиенты</h2>
+          <div style="display: flex; gap: 1rem">
+            <div class="search">
+              <i class="fas fa-search search-icon"></i>
+              <input
+                type="text"
+                class="search-input"
+                id="customerSearch"
+                placeholder="Поиск клиентов..."
+              />
+            </div>
+            <button class="btn btn-primary" onclick="openCustomerModal()">
+              <i class="fas fa-plus"></i>
+              Новый клиент
+            </button>
+          </div>
+        </div>
+
+        <div class="table-wrapper">
+          <table class="table" id="customersTable">
+            <thead>
+              <tr>
+                <th>Компания</th>
+                <th>Контактное лицо</th>
+                <th>Email</th>
+                <th>Телефон</th>
+                <th>ИНН</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td colspan="6" style="text-align: center; padding: 3rem">
+                  <div class="spinner" style="margin: 0 auto"></div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+
+      <div class="modal-overlay" id="customerModal">
+        <div class="modal">
+          <div class="modal-header">
+            <h3 id="customerModalTitle">Новый клиент</h3>
+            <button class="modal-close" onclick="closeModal('customerModal')">
+              &times;
+            </button>
+          </div>
+          <form id="customerForm" onsubmit="saveCustomer(event)">
+            <input type="hidden" id="customerId" />
+            <div class="modal-body">
+              <div class="form-group">
+                <label class="form-label">Название компании</label>
+                <input
+                  type="text"
+                  class="form-input"
+                  id="customerCompany"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Контактное лицо</label>
+                <input type="text" class="form-input" id="customerContact" />
+              </div>
+
+              <div
+                style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem"
+              >
+                <div class="form-group">
+                  <label class="form-label">Email</label>
+                  <input type="email" class="form-input" id="customerEmail" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Телефон</label>
+                  <input type="tel" class="form-input" id="customerPhone" />
+                </div>
+              </div>
+
+              <div
+                style="
+                  display: grid;
+                  grid-template-columns: 1fr 1fr 1fr;
+                  gap: 1rem;
+                "
+              >
+                <div class="form-group">
+                  <label class="form-label">ИНН</label>
+                  <input type="text" class="form-input" id="customerINN" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">КПП</label>
+                  <input type="text" class="form-input" id="customerKPP" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">ОГРН</label>
+                  <input type="text" class="form-input" id="customerOGRN" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Адрес</label>
+                <textarea
+                  class="form-input"
+                  id="customerAddress"
+                  rows="2"
+                ></textarea>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button
+                type="button"
+                class="btn"
+                onclick="closeModal('customerModal')"
+              >
+                Отмена
+              </button>
+              <button type="submit" class="btn btn-primary">Сохранить</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="modal-overlay" id="viewCustomerModal">
+        <div class="modal">
+          <div class="modal-header">
+            <h3>Детали клиента</h3>
+            <button
+              class="modal-close"
+              onclick="closeModal('viewCustomerModal')"
+            >
+              &times;
+            </button>
+          </div>
+          <div class="modal-body" id="customerDetails"></div>
+          <div class="modal-footer">
+            <button class="btn" onclick="closeModal('viewCustomerModal')">
+              Закрыть
+            </button>
+            <button class="btn btn-primary" id="editCustomerFromViewBtn">
+              Редактировать
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-overlay" id="confirmModal">
+        <div class="modal" style="max-width: 400px">
+          <div class="modal-header">
+            <h3>Подтверждение</h3>
+            <button class="modal-close" onclick="closeModal('confirmModal')">
+              &times;
+            </button>
+          </div>
+          <div class="modal-body">
+            <p id="confirmMessage">Вы уверены?</p>
+          </div>
+          <div class="modal-footer">
+            <button class="btn" onclick="closeModal('confirmModal')">
+              Отмена
+            </button>
+            <button class="btn btn-primary" id="confirmAction">
+              Подтвердить
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="toast" id="toast" style="display: none"></div>
+    </div>
+
+    <script src="/script.js"></script>
+    <script>
+      let currentCustomerId = null;
+      let customersData = [];
+
+      document.addEventListener("DOMContentLoaded", () => {
+        loadCustomers();
+        setupSearch();
+      });
+
+      async function loadCustomers() {
+        try {
+          const result = await API.get("/customers");
+          if (!result.success) throw new Error(result.error);
+
+          customersData = result.data;
+          renderCustomers(customersData);
+        } catch (error) {
+          Toast.show("Ошибка загрузки клиентов", "error");
+        }
+      }
+
+      function renderCustomers(customers) {
+        const tbody = document.querySelector("#customersTable tbody");
+
+        if (customers.length === 0) {
+          tbody.innerHTML = `
+          <tr>
+            <td colspan="6" style="text-align: center; padding: 3rem; color: var(--text-muted);">
+              <i class="fas fa-users" style="font-size: 2rem; margin-bottom: 1rem; display: block;"></i>
+              Нет клиентов
+            </td>
+          </tr>
+        `;
+          return;
+        }
+
+        tbody.innerHTML = customers
+          .map(
+            (c) => `
+        <tr>
+          <td><strong>${c.company_name}</strong></td>
+          <td>${c.contact_person || "-"}</td>
+          <td>${c.email || "-"}</td>
+          <td>${c.phone || "-"}</td>
+          <td>${c.inn || "-"}</td>
+          <td>
+            <div class="actions">
+              <button class="action-btn" onclick="viewCustomer(${c.customer_id})" title="Просмотр">
+                <i class="fas fa-eye"></i>
+              </button>
+              <button class="action-btn" onclick="editCustomer(${c.customer_id})" title="Редактировать">
+                <i class="fas fa-edit"></i>
+              </button>
+              <button class="action-btn" onclick="deleteCustomer(${c.customer_id})" title="Удалить">
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+      `,
+          )
+          .join("");
+      }
+
+      function setupSearch() {
+        document
+          .getElementById("customerSearch")
+          .addEventListener("input", function (e) {
+            const search = e.target.value.toLowerCase();
+            const filtered = customersData.filter(
+              (c) =>
+                c.company_name.toLowerCase().includes(search) ||
+                (c.contact_person &&
+                  c.contact_person.toLowerCase().includes(search)) ||
+                (c.email && c.email.toLowerCase().includes(search)),
+            );
+            renderCustomers(filtered);
+          });
+      }
+
+      function openCustomerModal() {
+        document.getElementById("customerForm").reset();
+        document.getElementById("customerId").value = "";
+        document.getElementById("customerModalTitle").textContent =
+          "Новый клиент";
+        openModal("customerModal");
+      }
+
+      async function saveCustomer(event) {
+        event.preventDefault();
+
+        const customerId = document.getElementById("customerId").value;
+        const data = {
+          company_name: document.getElementById("customerCompany").value,
+          contact_person:
+            document.getElementById("customerContact").value || null,
+          email: document.getElementById("customerEmail").value || null,
+          phone: document.getElementById("customerPhone").value || null,
+          inn: document.getElementById("customerINN").value || null,
+          kpp: document.getElementById("customerKPP").value || null,
+          ogrn: document.getElementById("customerOGRN").value || null,
+          address: document.getElementById("customerAddress").value || null,
+        };
+
+        try {
+          const url = customerId
+            ? `/api/customers/${customerId}`
+            : "/api/customers";
+          const method = customerId ? "PUT" : "POST";
+
+          const response = await fetch(url, {
+            method,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data),
+          });
+
+          const result = await response.json();
+
+          if (result.success) {
+            Toast.show(
+              customerId ? "Клиент обновлён" : "Клиент создан",
+              "success",
+            );
+            closeModal("customerModal");
+            loadCustomers();
+          } else {
+            throw new Error(result.error);
+          }
+        } catch (error) {
+          Toast.show("Ошибка сохранения", "error");
+        }
+      }
+
+      function editCustomer(id) {
+        const customer = customersData.find((c) => c.customer_id === id);
+        if (!customer) return;
+
+        document.getElementById("customerId").value = customer.customer_id;
+        document.getElementById("customerCompany").value =
+          customer.company_name || "";
+        document.getElementById("customerContact").value =
+          customer.contact_person || "";
+        document.getElementById("customerEmail").value = customer.email || "";
+        document.getElementById("customerPhone").value = customer.phone || "";
+        document.getElementById("customerINN").value = customer.inn || "";
+        document.getElementById("customerKPP").value = customer.kpp || "";
+        document.getElementById("customerOGRN").value = customer.ogrn || "";
+        document.getElementById("customerAddress").value =
+          customer.address || "";
+
+        document.getElementById("customerModalTitle").textContent =
+          "Редактировать клиента";
+        openModal("customerModal");
+      }
+
+      function viewCustomer(id) {
+        const customer = customersData.find((c) => c.customer_id === id);
+        if (!customer) return;
+
+        const details = document.getElementById("customerDetails");
+        details.innerHTML = `
+        <div style="display: grid; gap: 1.5rem;">
+          <div>
+            <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.25rem;">Компания</div>
+            <div style="font-weight: 600;">${customer.company_name}</div>
+          </div>
+          
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div>
+              <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.25rem;">Контактное лицо</div>
+              <div>${customer.contact_person || "-"}</div>
+            </div>
+            <div>
+              <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.25rem;">Email</div>
+              <div>${customer.email || "-"}</div>
+            </div>
+          </div>
+          
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div>
+              <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.25rem;">Телефон</div>
+              <div>${customer.phone || "-"}</div>
+            </div>
+            <div>
+              <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.25rem;">Адрес</div>
+              <div>${customer.address || "-"}</div>
+            </div>
+          </div>
+          
+          <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem;">
+            <div>
+              <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.25rem;">ИНН</div>
+              <div>${customer.inn || "-"}</div>
+            </div>
+            <div>
+              <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.25rem;">КПП</div>
+              <div>${customer.kpp || "-"}</div>
+            </div>
+            <div>
+              <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.25rem;">ОГРН</div>
+              <div>${customer.ogrn || "-"}</div>
+            </div>
+          </div>
+        </div>
+      `;
+
+        document.getElementById("editCustomerFromViewBtn").onclick = () => {
+          closeModal("viewCustomerModal");
+          editCustomer(id);
+        };
+
+        openModal("viewCustomerModal");
+      }
+
+      function deleteCustomer(id) {
+        currentCustomerId = id;
+        document.getElementById("confirmMessage").textContent =
+          "Удалить клиента? Убедитесь, что у него нет проектов.";
+        document.getElementById("confirmAction").onclick = confirmDelete;
+        openModal("confirmModal");
+      }
+
+      async function confirmDelete() {
+        if (!currentCustomerId) return;
+
+        try {
+          const response = await fetch(`/api/customers/${currentCustomerId}`, {
+            method: "DELETE",
+          });
+          const result = await response.json();
+
+          if (result.success) {
+            Toast.show("Клиент удалён", "success");
+            closeModal("confirmModal");
+            loadCustomers();
+          } else {
+            Toast.show(result.error || "Ошибка удаления", "error");
+            closeModal("confirmModal");
+          }
+        } catch (error) {
+          Toast.show("Ошибка удаления", "error");
+        }
+      }
+    </script>
+  </body>
+</html>

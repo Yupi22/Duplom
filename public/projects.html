@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Проекты | РЖД-ТехСервис</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
+    />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="header">
+        <a href="/" class="logo">
+          <div class="logo-mark"></div>
+          <span class="logo-text">РЖД-ТС</span>
+        </a>
+
+        <nav class="nav">
+          <a href="/dashboard.html" class="nav-item">Дашборд</a>
+          <a href="/projects.html" class="nav-item active">Проекты</a>
+          <a href="/customers.html" class="nav-item">Клиенты</a>
+          <a href="/tasks.html" class="nav-item">Задачи</a>
+          <a href="/expenses.html" class="nav-item">Расходы</a>
+          <a href="/websites.html" class="nav-item">Сайты</a>
+          <a href="/" class="nav-item" onclick="logout()">Выйти</a>
+        </nav>
+      </header>
+
+      <main class="main">
+        <div
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+          "
+        >
+          <h2>Проекты</h2>
+          <div style="display: flex; gap: 1rem">
+            <div class="search">
+              <i class="fas fa-search search-icon"></i>
+              <input
+                type="text"
+                class="search-input"
+                id="projectSearch"
+                placeholder="Поиск проектов..."
+              />
+            </div>
+            <button class="btn btn-primary" onclick="openProjectModal()">
+              <i class="fas fa-plus"></i>
+              Новый проект
+            </button>
+          </div>
+        </div>
+
+        <div class="filters">
+          <button class="filter-item active" data-filter="all">Все</button>
+          <button class="filter-item" data-filter="in_progress">
+            В работе
+          </button>
+          <button class="filter-item" data-filter="planned">Планируются</button>
+          <button class="filter-item" data-filter="completed">
+            Завершённые
+          </button>
+          <button class="filter-item" data-filter="on_hold">
+            Приостановлены
+          </button>
+        </div>
+
+        <div class="table-wrapper">
+          <table class="table" id="projectsTable">
+            <thead>
+              <tr>
+                <th>Название</th>
+                <th>Клиент</th>
+                <th>Менеджер</th>
+                <th>Дата начала</th>
+                <th>Дата окончания</th>
+                <th>Бюджет</th>
+                <th>Статус</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td colspan="8" style="text-align: center; padding: 3rem">
+                  <div class="spinner" style="margin: 0 auto"></div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+
+      <div class="modal-overlay" id="projectModal">
+        <div class="modal">
+          <div class="modal-header">
+            <h3 id="projectModalTitle">Новый проект</h3>
+            <button class="modal-close" onclick="closeModal('projectModal')">
+              &times;
+            </button>
+          </div>
+          <form id="projectForm" onsubmit="saveProject(event)">
+            <input type="hidden" id="projectId" />
+            <div class="modal-body">
+              <div class="form-group">
+                <label class="form-label">Название проекта</label>
+                <input
+                  type="text"
+                  class="form-input"
+                  id="projectName"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Клиент</label>
+                <select class="form-select" id="projectCustomer">
+                  <option value="">Выберите клиента</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Менеджер</label>
+                <select class="form-select" id="projectManager">
+                  <option value="">Выберите менеджера</option>
+                </select>
+              </div>
+
+              <div
+                style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem"
+              >
+                <div class="form-group">
+                  <label class="form-label">Дата начала</label>
+                  <input type="date" class="form-input" id="projectStartDate" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Дата окончания</label>
+                  <input type="date" class="form-input" id="projectEndDate" />
+                </div>
+              </div>
+
+              <div
+                style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem"
+              >
+                <div class="form-group">
+                  <label class="form-label">Бюджет (₽)</label>
+                  <input
+                    type="number"
+                    class="form-input"
+                    id="projectBudget"
+                    step="1000"
+                    min="0"
+                  />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Статус</label>
+                  <select class="form-select" id="projectStatus">
+                    <option value="planned">Планируется</option>
+                    <option value="in_progress">В работе</option>
+                    <option value="completed">Завершён</option>
+                    <option value="on_hold">Приостановлен</option>
+                    <option value="cancelled">Отменён</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Описание</label>
+                <textarea
+                  class="form-input"
+                  id="projectDescription"
+                  rows="3"
+                ></textarea>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button
+                type="button"
+                class="btn"
+                onclick="closeModal('projectModal')"
+              >
+                Отмена
+              </button>
+              <button type="submit" class="btn btn-primary">Сохранить</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="modal-overlay" id="viewProjectModal">
+        <div class="modal">
+          <div class="modal-header">
+            <h3>Детали проекта</h3>
+            <button
+              class="modal-close"
+              onclick="closeModal('viewProjectModal')"
+            >
+              &times;
+            </button>
+          </div>
+          <div class="modal-body" id="projectDetails"></div>
+          <div class="modal-footer">
+            <button class="btn" onclick="closeModal('viewProjectModal')">
+              Закрыть
+            </button>
+            <button class="btn btn-primary" id="editFromViewBtn">
+              Редактировать
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-overlay" id="confirmModal">
+        <div class="modal" style="max-width: 400px">
+          <div class="modal-header">
+            <h3>Подтверждение</h3>
+            <button class="modal-close" onclick="closeModal('confirmModal')">
+              &times;
+            </button>
+          </div>
+          <div class="modal-body">
+            <p id="confirmMessage">Вы уверены?</p>
+          </div>
+          <div class="modal-footer">
+            <button class="btn" onclick="closeModal('confirmModal')">
+              Отмена
+            </button>
+            <button class="btn btn-primary" id="confirmAction">
+              Подтвердить
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="toast" id="toast" style="display: none"></div>
+    </div>
+
+    <script src="/script.js"></script>
+    <script>
+      let currentProjectId = null;
+      let projectsData = [];
+
+      document.addEventListener("DOMContentLoaded", () => {
+        loadProjects();
+        loadProjectDropdowns();
+        setupFilters();
+        setupSearch();
+      });
+
+      async function loadProjects() {
+        try {
+          const response = await fetch("/api/projects");
+          const result = await response.json();
+
+          if (!result.success) throw new Error(result.error);
+
+          projectsData = result.data;
+          renderProjects(projectsData);
+        } catch (error) {
+          Toast.show("Ошибка загрузки проектов", "error");
+        }
+      }
+
+      function renderProjects(projects) {
+        const tbody = document.querySelector("#projectsTable tbody");
+
+        if (projects.length === 0) {
+          tbody.innerHTML = `
+          <tr>
+            <td colspan="8" style="text-align: center; padding: 3rem; color: var(--text-muted);">
+              <i class="fas fa-folder-open" style="font-size: 2rem; margin-bottom: 1rem; display: block;"></i>
+              Нет проектов
+            </td>
+          </tr>
+        `;
+          return;
+        }
+
+        tbody.innerHTML = projects
+          .map(
+            (p) => `
+        <tr>
+          <td><strong>${p.project_name}</strong></td>
+          <td>${p.company_name || "-"}</td>
+          <td>${p.manager_name || "-"}</td>
+          <td>${Format.date(p.start_date)}</td>
+          <td>${Format.date(p.end_date) || "Бессрочно"}</td>
+          <td><strong>${Format.currency(p.budget)}</strong></td>
+          <td><span class="status ${p.status}">${getStatusText(p.status)}</span></td>
+          <td>
+            <div class="actions">
+              <button class="action-btn" onclick="viewProject(${p.project_id})" title="Просмотр">
+                <i class="fas fa-eye"></i>
+              </button>
+              <button class="action-btn" onclick="editProject(${p.project_id})" title="Редактировать">
+                <i class="fas fa-edit"></i>
+              </button>
+              <button class="action-btn" onclick="deleteProject(${p.project_id})" title="Удалить">
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+      `,
+          )
+          .join("");
+      }
+
+      function setupFilters() {
+        document.querySelectorAll(".filter-item").forEach((btn) => {
+          btn.addEventListener("click", function () {
+            document
+              .querySelectorAll(".filter-item")
+              .forEach((b) => b.classList.remove("active"));
+            this.classList.add("active");
+
+            const filter = this.dataset.filter;
+            if (filter === "all") {
+              renderProjects(projectsData);
+            } else {
+              const filtered = projectsData.filter((p) => p.status === filter);
+              renderProjects(filtered);
+            }
+          });
+        });
+      }
+
+      function setupSearch() {
+        document
+          .getElementById("projectSearch")
+          .addEventListener("input", function (e) {
+            const search = e.target.value.toLowerCase();
+            const filtered = projectsData.filter(
+              (p) =>
+                p.project_name.toLowerCase().includes(search) ||
+                (p.company_name &&
+                  p.company_name.toLowerCase().includes(search)),
+            );
+            renderProjects(filtered);
+          });
+      }
+
+      async function loadProjectDropdowns() {
+        try {
+          const customers = await API.get("/customers");
+          const customersSelect = document.getElementById("projectCustomer");
+          if (customers.success) {
+            customersSelect.innerHTML =
+              '<option value="">Выберите клиента</option>' +
+              customers.data
+                .map(
+                  (c) =>
+                    `<option value="${c.customer_id}">${c.company_name}</option>`,
+                )
+                .join("");
+          }
+
+          const employees = await API.get("/employees");
+          const managerSelect = document.getElementById("projectManager");
+          if (employees.success) {
+            managerSelect.innerHTML =
+              '<option value="">Выберите менеджера</option>' +
+              employees.data
+                .map(
+                  (e) =>
+                    `<option value="${e.employee_id}">${e.first_name} ${e.last_name}</option>`,
+                )
+                .join("");
+          }
+        } catch (error) {
+          Toast.show("Ошибка загрузки данных", "error");
+        }
+      }
+
+      function openProjectModal() {
+        document.getElementById("projectForm").reset();
+        document.getElementById("projectId").value = "";
+        document.getElementById("projectModalTitle").textContent =
+          "Новый проект";
+        openModal("projectModal");
+      }
+
+      async function saveProject(event) {
+        event.preventDefault();
+
+        const projectId = document.getElementById("projectId").value;
+        const data = {
+          project_name: document.getElementById("projectName").value,
+          customer_id: document.getElementById("projectCustomer").value || null,
+          project_manager_id:
+            document.getElementById("projectManager").value || null,
+          start_date: document.getElementById("projectStartDate").value || null,
+          end_date: document.getElementById("projectEndDate").value || null,
+          budget: document.getElementById("projectBudget").value
+            ? parseFloat(document.getElementById("projectBudget").value)
+            : null,
+          status: document.getElementById("projectStatus").value,
+          description:
+            document.getElementById("projectDescription").value || null,
+        };
+
+        try {
+          const url = projectId
+            ? `/api/projects/${projectId}`
+            : "/api/projects";
+          const method = projectId ? "PUT" : "POST";
+
+          const response = await fetch(url, {
+            method,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data),
+          });
+
+          const result = await response.json();
+
+          if (result.success) {
+            Toast.show(
+              projectId ? "Проект обновлён" : "Проект создан",
+              "success",
+            );
+            closeModal("projectModal");
+            loadProjects();
+          } else {
+            throw new Error(result.error);
+          }
+        } catch (error) {
+          Toast.show("Ошибка сохранения", "error");
+        }
+      }
+
+      function editProject(id) {
+        const project = projectsData.find((p) => p.project_id === id);
+        if (!project) return;
+
+        document.getElementById("projectId").value = project.project_id;
+        document.getElementById("projectName").value = project.project_name;
+        document.getElementById("projectCustomer").value =
+          project.customer_id || "";
+        document.getElementById("projectManager").value =
+          project.project_manager_id || "";
+        document.getElementById("projectStartDate").value =
+          project.start_date || "";
+        document.getElementById("projectEndDate").value =
+          project.end_date || "";
+        document.getElementById("projectBudget").value = project.budget || "";
+        document.getElementById("projectStatus").value =
+          project.status || "planned";
+        document.getElementById("projectDescription").value =
+          project.description || "";
+
+        document.getElementById("projectModalTitle").textContent =
+          "Редактировать проект";
+        openModal("projectModal");
+      }
+
+      function viewProject(id) {
+        const project = projectsData.find((p) => p.project_id === id);
+        if (!project) return;
+
+        const details = document.getElementById("projectDetails");
+        details.innerHTML = `
+        <div style="display: grid; gap: 1.5rem;">
+          <div>
+            <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.25rem;">Название</div>
+            <div style="font-weight: 600;">${project.project_name}</div>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div>
+              <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.25rem;">Клиент</div>
+              <div>${project.company_name || "Не указан"}</div>
+            </div>
+            <div>
+              <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.25rem;">Менеджер</div>
+              <div>${project.manager_name || "Не назначен"}</div>
+            </div>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div>
+              <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.25rem;">Дата начала</div>
+              <div>${Format.date(project.start_date) || "Не указана"}</div>
+            </div>
+            <div>
+              <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.25rem;">Дата окончания</div>
+              <div>${Format.date(project.end_date) || "Бессрочно"}</div>
+            </div>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div>
+              <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.25rem;">Бюджет</div>
+              <div style="font-weight: 600; color: var(--primary-600);">${Format.currency(project.budget)}</div>
+            </div>
+            <div>
+              <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.25rem;">Статус</div>
+              <div><span class="status ${project.status}">${getStatusText(project.status)}</span></div>
+            </div>
+          </div>
+          ${
+            project.description
+              ? `
+            <div>
+              <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.25rem;">Описание</div>
+              <div style="background: var(--gray-50); padding: 1rem;">${project.description}</div>
+            </div>
+          `
+              : ""
+          }
+        </div>
+      `;
+
+        document.getElementById("editFromViewBtn").onclick = () => {
+          closeModal("viewProjectModal");
+          editProject(id);
+        };
+
+        openModal("viewProjectModal");
+      }
+
+      function deleteProject(id) {
+        currentProjectId = id;
+        document.getElementById("confirmMessage").textContent =
+          "Удалить проект? Все связанные данные будут также удалены.";
+        document.getElementById("confirmAction").onclick = confirmDelete;
+        openModal("confirmModal");
+      }
+
+      async function confirmDelete() {
+        if (!currentProjectId) return;
+
+        try {
+          const response = await fetch(`/api/projects/${currentProjectId}`, {
+            method: "DELETE",
+          });
+          const result = await response.json();
+
+          if (result.success) {
+            Toast.show("Проект удалён", "success");
+            closeModal("confirmModal");
+            loadProjects();
+          } else {
+            throw new Error(result.error);
+          }
+        } catch (error) {
+          Toast.show("Ошибка удаления", "error");
+        }
+      }
+
+      function getStatusText(status) {
+        const texts = {
+          in_progress: "В работе",
+          planned: "План",
+          completed: "Завершён",
+          on_hold: "Пауза",
+          cancelled: "Отмена",
+        };
+        return texts[status] || status;
+      }
+    </script>
+  </body>
+</html>

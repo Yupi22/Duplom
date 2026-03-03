@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>РЖД-ТехСервис — Управление проектами</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
+    />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="header">
+        <a href="/" class="logo">
+          <div class="logo-mark"></div>
+          <span class="logo-text">РЖД-ТС</span>
+        </a>
+
+        <nav class="nav">
+          <a href="/" class="nav-item active">Главная</a>
+
+          <a href="/login.html" class="nav-item">Войти</a>
+        </nav>
+      </header>
+
+      <main class="main">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+
+        <section class="hero">
+          <div class="hero-content">
+            <h1 class="hero-title">
+              Управляйте проектами
+              <span>просто и эффективно</span>
+            </h1>
+            <p class="hero-description">
+              Система учёта данных для ООО "РЖД-ТехСервис". Все проекты, задачи
+              и документы в одном месте.
+            </p>
+            <div style="display: flex; gap: 1rem">
+              <a href="/login.html" class="btn btn-primary btn-lg">
+                <i class="fas fa-arrow-right"></i>
+                Начать работу
+              </a>
+              <a href="#features" class="btn btn-lg"> Узнать больше </a>
+            </div>
+          </div>
+          <div class="hero-illustration"></div>
+        </section>
+
+        <section id="features" style="padding: 4rem 0">
+          <h2 style="font-size: 2rem; margin-bottom: 3rem; text-align: center">
+            Возможности системы
+          </h2>
+
+          <div class="grid">
+            <div class="card">
+              <div class="card-icon"></div>
+              <h3 class="card-title">Управление проектами</h3>
+              <p class="text-muted">
+                Полный контроль над сроками, бюджетом и этапами выполнения
+              </p>
+            </div>
+
+            <div class="card">
+              <div class="card-icon"></div>
+              <h3 class="card-title">База клиентов</h3>
+              <p class="text-muted">
+                Вся информация о заказчиках с историей взаимодействия
+              </p>
+            </div>
+
+            <div class="card">
+              <div class="card-icon"></div>
+              <h3 class="card-title">Учёт задач</h3>
+              <p class="text-muted">
+                Распределение задач между сотрудниками и контроль выполнения
+              </p>
+            </div>
+
+            <div class="card">
+              <div class="card-icon"></div>
+              <h3 class="card-title">Финансовый учёт</h3>
+              <p class="text-muted">
+                Отслеживание расходов и доходов по каждому проекту
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section
+          style="
+            padding: 4rem 0;
+            background: var(--gray-50);
+            margin: 0 -2rem;
+            padding: 4rem 2rem;
+          "
+        >
+          <div style="max-width: 600px; margin: 0 auto; text-align: center">
+            <h2 style="font-size: 2rem; margin-bottom: 1rem">Готовы начать?</h2>
+            <p style="color: var(--text-secondary); margin-bottom: 2rem">
+              Войдите в систему, чтобы управлять проектами, задачами и клиентами
+            </p>
+            <a href="/login.html" class="btn btn-primary btn-lg btn-block">
+              Войти в систему
+            </a>
+          </div>
+        </section>
+      </main>
+
+      <footer style="border-top: var(--border-light); padding: 2rem">
+        <div
+          style="
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+          "
+        >
+          <div style="color: var(--text-muted)">© 2026 ООО "РЖД-ТехСервис"</div>
+          <div style="display: flex; gap: 1rem">
+            <span class="badge">v2.0</span>
+            <span class="badge">Документация</span>
+            <span class="badge">Поддержка</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>

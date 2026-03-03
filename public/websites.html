@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Сайты | РЖД-ТехСервис</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
+    />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="header">
+        <a href="/" class="logo">
+          <div class="logo-mark"></div>
+          <span class="logo-text">РЖД-ТС</span>
+        </a>
+
+        <nav class="nav">
+          <a href="/dashboard.html" class="nav-item">Дашборд</a>
+          <a href="/projects.html" class="nav-item">Проекты</a>
+          <a href="/customers.html" class="nav-item">Клиенты</a>
+          <a href="/tasks.html" class="nav-item">Задачи</a>
+          <a href="/expenses.html" class="nav-item">Расходы</a>
+          <a href="/websites.html" class="nav-item active">Сайты</a>
+          <a href="/" class="nav-item" onclick="logout()">Выйти</a>
+        </nav>
+      </header>
+
+      <main class="main">
+        <div style="margin-bottom: 2rem">
+          <h2>Мониторинг сайтов</h2>
+        </div>
+
+        <div class="card" style="padding: 0; margin-bottom: 2rem">
+          <div style="padding: 1.5rem; border-bottom: var(--border-light)">
+            <h3>Истекающие SSL сертификаты</h3>
+          </div>
+          <div class="table-wrapper" style="border: none">
+            <table class="table" id="expiringSSLTable">
+              <thead>
+                <tr>
+                  <th>Домен</th>
+                  <th>Проект</th>
+                  <th>Клиент</th>
+                  <th>Истекает</th>
+                  <th>Дней</th>
+                  <th>Приоритет</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td colspan="6" style="text-align: center; padding: 3rem">
+                    <div class="spinner" style="margin: 0 auto"></div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card" style="padding: 0">
+          <div style="padding: 1.5rem; border-bottom: var(--border-light)">
+            <h3>Все сайты</h3>
+          </div>
+          <div class="table-wrapper" style="border: none">
+            <table class="table" id="websitesTable">
+              <thead>
+                <tr>
+                  <th>Домен</th>
+                  <th>Проект</th>
+                  <th>Хостинг</th>
+                  <th>Хостинг до</th>
+                  <th>SSL до</th>
+                  <th>CMS</th>
+                  <th>Статус</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td colspan="7" style="text-align: center; padding: 3rem">
+                    <div class="spinner" style="margin: 0 auto"></div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+
+      <div class="toast" id="toast" style="display: none"></div>
+    </div>
+
+    <script src="/script.js"></script>
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        loadExpiringSSL();
+        loadWebsites();
+      });
+
+      async function loadExpiringSSL() {
+        try {
+          const result = await API.get("/websites/expiring-ssl");
+          const tbody = document.querySelector("#expiringSSLTable tbody");
+
+          if (!result.success || !result.data.length) {
+            tbody.innerHTML = `
+            <tr>
+              <td colspan="6" style="text-align: center; padding: 3rem; color: var(--text-muted);">
+                <i class="fas fa-shield-alt" style="font-size: 2rem; margin-bottom: 1rem; display: block;"></i>
+                Нет истекающих сертификатов
+              </td>
+            </tr>
+          `;
+            return;
+          }
+
+          tbody.innerHTML = result.data
+            .map((s) => {
+              const priorityClass =
+                {
+                  critical: "status critical",
+                  warning: "status warning",
+                  normal: "status",
+                }[s.priority_level] || "status";
+
+              const priorityText =
+                {
+                  critical: "Критично",
+                  warning: "Внимание",
+                  normal: "Норма",
+                }[s.priority_level] || s.priority_level;
+
+              return `
+            <tr>
+              <td><strong>${s.domain_name}</strong></td>
+              <td>${s.project_name}</td>
+              <td>${s.company_name}</td>
+              <td>${Format.date(s.ssl_expiry_date)}</td>
+              <td class="${s.days_until_expiry < 7 ? "text-danger" : ""}">${s.days_until_expiry}</td>
+              <td><span class="${priorityClass}">${priorityText}</span></td>
+            </tr>
+          `;
+            })
+            .join("");
+        } catch (error) {
+          Toast.show("Ошибка загрузки SSL", "error");
+        }
+      }
+
+      async function loadWebsites() {
+        try {
+          const result = await API.get("/websites");
+          const tbody = document.querySelector("#websitesTable tbody");
+
+          if (!result.success || !result.data.length) {
+            tbody.innerHTML = `
+            <tr>
+              <td colspan="7" style="text-align: center; padding: 3rem; color: var(--text-muted);">
+                <i class="fas fa-globe" style="font-size: 2rem; margin-bottom: 1rem; display: block;"></i>
+                Нет сайтов
+              </td>
+            </tr>
+          `;
+            return;
+          }
+
+          tbody.innerHTML = result.data
+            .map((s) => {
+              const today = new Date();
+              const sslDate = s.ssl_expiry_date
+                ? new Date(s.ssl_expiry_date)
+                : null;
+              const sslClass = sslDate && sslDate < today ? "text-danger" : "";
+
+              return `
+            <tr>
+              <td><strong>${s.domain_name}</strong></td>
+              <td>${s.project_name || "-"}</td>
+              <td>${s.hosting_provider || "-"}</td>
+              <td>${Format.date(s.hosting_expiry_date) || "-"}</td>
+              <td class="${sslClass}">${Format.date(s.ssl_expiry_date) || "-"}</td>
+              <td>${s.cms_type || "-"} ${s.php_version ? s.php_version : ""}</td>
+              <td><span class="status ${s.is_active ? "active" : ""}">${s.is_active ? "Активен" : "Неактивен"}</span></td>
+            </tr>
+          `;
+            })
+            .join("");
+        } catch (error) {
+          Toast.show("Ошибка загрузки сайтов", "error");
+        }
+      }
+    </script>
+  </body>
+</html>
