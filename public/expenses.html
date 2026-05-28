@@ -1,555 +1,135 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Расходы | РЖД-ТехСервис</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
-    />
-    <link rel="stylesheet" href="/style.css" />
-    <style>
-      .expenses-summary {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 1.5rem;
-        margin-bottom: 2rem;
-      }
-
-      .summary-card {
-        background: var(--bg-card);
-        border: var(--border-light);
-        padding: 1.5rem;
-      }
-
-      .summary-card .label {
-        font-size: 0.875rem;
-        color: var(--text-muted);
-        margin-bottom: 0.5rem;
-      }
-
-      .summary-card .value {
-        font-size: 1.5rem;
-        font-weight: 700;
-      }
-
-      .summary-card.total .value {
-        color: var(--primary-600);
-      }
-
-      .summary-card.paid .value {
-        color: #16a34a;
-      }
-
-      .summary-card.pending .value {
-        color: #f97316;
-      }
-
-      .filter-select {
-        padding: 0.5rem 1rem;
-        border: var(--border-light);
-        background: transparent;
-        font-family: inherit;
-        font-size: 0.95rem;
-        min-width: 200px;
-      }
-
-      .status.paid {
-        background: #dcfce7;
-        color: #166534;
-      }
-
-      .status.pending {
-        background: #fff3cd;
-        color: #856404;
-      }
-
-      .text-danger {
-        color: #dc2626;
-      }
-    </style>
-  </head>
-  <body>
-    <div class="app">
-      <header class="header">
-        <a href="/" class="logo">
-          <div class="logo-mark"></div>
-          <span class="logo-text">РЖД-ТС</span>
-        </a>
-
-        <nav class="nav">
-          <a href="/dashboard.html" class="nav-item">Дашборд</a>
-          <a href="/projects.html" class="nav-item">Проекты</a>
-          <a href="/customers.html" class="nav-item">Клиенты</a>
-          <a href="/tasks.html" class="nav-item">Задачи</a>
-          <a href="/expenses.html" class="nav-item active">Расходы</a>
-          <a href="/websites.html" class="nav-item">Сайты</a>
-          <a href="#" class="nav-item" onclick="logout()">Выйти</a>
-        </nav>
-      </header>
-
-      <main class="main">
-        <div
-          style="
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 2rem;
-          "
-        >
-          <h2>Учёт расходов</h2>
-          <button class="btn btn-primary" onclick="showExpenseModal()">
-            <i class="fas fa-plus"></i>
-            Добавить расход
-          </button>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Расходы | РЖД-ТехСервис</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="header"></header>
+    <main class="main">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+        <h2 style="font-size: 24px;"><i class="fas fa-ruble-sign"></i> Расходы</h2>
+        <button class="btn btn-primary" onclick="openExpenseModal()"><i class="fas fa-plus"></i> Добавить расход</button>
+      </div>
+      
+      <!-- Блок статистики -->
+      <div class="stats-grid" style="margin-bottom: 1.5rem;">
+        <div class="stat-card">
+          <div class="stat-title">Всего расходов</div>
+          <div class="stat-value" id="totalAmount" style="color: var(--primary);">0 ₽</div>
         </div>
-
-        <div class="expenses-summary">
-          <div class="summary-card total">
-            <div class="label">Всего расходов</div>
-            <div class="value" id="totalAmount">0 ₽</div>
-          </div>
-          <div class="summary-card paid">
-            <div class="label">Оплачено</div>
-            <div class="value" id="paidAmount">0 ₽</div>
-          </div>
-          <div class="summary-card pending">
-            <div class="label">Ожидает оплаты</div>
-            <div class="value" id="pendingAmount">0 ₽</div>
-          </div>
+        <div class="stat-card">
+          <div class="stat-title">Оплачено</div>
+          <div class="stat-value" id="paidAmount" style="color: #10b981;">0 ₽</div>
         </div>
-
-        <div
-          style="display: flex; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap"
-        >
-          <select class="filter-select" id="expenseProjectFilter">
-            <option value="">Все проекты</option>
-          </select>
-
-          <select class="filter-select" id="expenseStatusFilter">
-            <option value="">Все статусы</option>
-            <option value="pending">Ожидает оплаты</option>
-            <option value="paid">Оплачено</option>
-          </select>
-        </div>
-
-        <div class="table-wrapper">
-          <table class="table" id="expensesTable">
-            <thead>
-              <tr>
-                <th>Дата</th>
-                <th>Проект</th>
-                <th>Тип</th>
-                <th>Описание</th>
-                <th>Сумма</th>
-                <th>Статус</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td colspan="7" style="text-align: center; padding: 3rem">
-                  <div class="spinner" style="margin: 0 auto"></div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </main>
-
-      <div class="modal-overlay" id="expenseModal">
-        <div class="modal">
-          <div class="modal-header">
-            <h3 id="expenseModalTitle">Добавить расход</h3>
-            <button class="modal-close" onclick="closeModal('expenseModal')">
-              &times;
-            </button>
-          </div>
-          <form id="expenseForm" onsubmit="saveExpense(event)">
-            <div class="modal-body">
-              <div class="form-group">
-                <label class="form-label">Проект</label>
-                <select class="form-select" id="expenseProject" required>
-                  <option value="">Выберите проект</option>
-                </select>
-              </div>
-
-              <div class="form-group">
-                <label class="form-label">Тип расхода</label>
-                <select class="form-select" id="expenseType" required>
-                  <option value="">Выберите тип</option>
-                  <option value="hosting">Хостинг</option>
-                  <option value="domain">Домен</option>
-                  <option value="ssl">SSL сертификат</option>
-                  <option value="development">Разработка</option>
-                  <option value="design">Дизайн</option>
-                  <option value="other">Другое</option>
-                </select>
-              </div>
-
-              <div class="form-group">
-                <label class="form-label">Сумма (₽)</label>
-                <input
-                  type="number"
-                  class="form-input"
-                  id="expenseAmount"
-                  step="0.01"
-                  min="0"
-                  required
-                />
-              </div>
-
-              <div class="form-group">
-                <label class="form-label">Дата расхода</label>
-                <input
-                  type="date"
-                  class="form-input"
-                  id="expenseDate"
-                  required
-                />
-              </div>
-
-              <div class="form-group">
-                <label class="form-label">Статус оплаты</label>
-                <select class="form-select" id="expensePaymentStatus" required>
-                  <option value="pending">Ожидает оплаты</option>
-                  <option value="paid">Оплачено</option>
-                </select>
-              </div>
-
-              <div class="form-group">
-                <label class="form-label">Описание</label>
-                <textarea
-                  class="form-input"
-                  id="expenseDescription"
-                  rows="2"
-                  placeholder="Назначение расхода..."
-                ></textarea>
-              </div>
-
-              <div class="form-group">
-                <label class="form-label">Номер счета</label>
-                <input
-                  type="text"
-                  class="form-input"
-                  id="expenseInvoiceNumber"
-                  placeholder="INV-2026-XXX"
-                />
-              </div>
-            </div>
-            <div class="modal-footer">
-              <button
-                type="button"
-                class="btn"
-                onclick="closeModal('expenseModal')"
-              >
-                Отмена
-              </button>
-              <button type="submit" class="btn btn-primary">Сохранить</button>
-            </div>
-          </form>
+        <div class="stat-card">
+          <div class="stat-title">Ожидает оплаты</div>
+          <div class="stat-value" id="pendingAmount" style="color: #f59e0b;">0 ₽</div>
         </div>
       </div>
+      
+      <!-- Фильтры -->
+      <div style="display: flex; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap;">
+        <select class="form-select" id="expenseProjectFilter" style="width: auto;">
+          <option value="">Все проекты</option>
+        </select>
+        <select class="form-select" id="expenseStatusFilter" style="width: auto;">
+          <option value="">Все статусы</option>
+          <option value="pending">Ожидает</option>
+          <option value="paid">Оплачено</option>
+        </select>
+      </div>
+      
+      <!-- Таблица расходов -->
+      <div class="table-wrapper">
+        <table class="table" id="expensesTable">
+          <thead>
+            <tr>
+              <th>Дата</th>
+              <th>Проект</th>
+              <th>Тип</th>
+              <th>Описание</th>
+              <th>Сумма</th>
+              <th>Статус</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td colspan="7" class="empty-state"><div class="spinner"></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
 
-      <div class="modal-overlay" id="confirmModal">
-        <div class="modal" style="max-width: 400px">
-          <div class="modal-header">
-            <h3>Подтверждение</h3>
-            <button class="modal-close" onclick="closeModal('confirmModal')">
-              &times;
-            </button>
-          </div>
+    <!-- Модалка добавления расхода -->
+    <div class="modal-overlay" id="expenseModal">
+      <div class="modal" style="max-width: 500px;">
+        <div class="modal-header">
+          <h3><i class="fas fa-plus"></i> Добавить расход</h3>
+          <button class="modal-close" onclick="closeModal('expenseModal')">&times;</button>
+        </div>
+        <form onsubmit="saveExpense(event)">
           <div class="modal-body">
-            <p id="confirmMessage">Удалить расход?</p>
+            <div class="form-group">
+              <label class="form-label">Проект *</label>
+              <select class="form-select" id="expenseProject" required>
+                <option value="">Выберите проект</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Тип расхода *</label>
+              <select class="form-select" id="expenseType" required>
+                <option value="">Выберите тип</option>
+                <option value="hosting">Хостинг</option>
+                <option value="domain">Домен</option>
+                <option value="ssl">SSL</option>
+                <option value="development">Разработка</option>
+                <option value="design">Дизайн</option>
+                <option value="other">Другое</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Сумма (₽) *</label>
+              <input type="number" class="form-input" id="expenseAmount" step="0.01" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Дата расхода</label>
+              <input type="date" class="form-input" id="expenseDate">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Статус оплаты</label>
+              <select class="form-select" id="expensePaymentStatus">
+                <option value="pending">Ожидает оплаты</option>
+                <option value="paid">Оплачено</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Описание</label>
+              <textarea class="form-textarea" id="expenseDescription" rows="2"></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Номер счёта</label>
+              <input type="text" class="form-input" id="expenseInvoiceNumber">
+            </div>
           </div>
           <div class="modal-footer">
-            <button class="btn" onclick="closeModal('confirmModal')">
-              Отмена
-            </button>
-            <button class="btn btn-primary" id="confirmAction">Удалить</button>
+            <button type="button" class="btn" onclick="closeModal('expenseModal')">Отмена</button>
+            <button type="submit" class="btn btn-primary">Сохранить</button>
           </div>
-        </div>
+        </form>
       </div>
-
-      <div class="toast" id="toast" style="display: none"></div>
     </div>
 
-    <script src="/script.js"></script>
-
-    <script>
-      document.addEventListener("DOMContentLoaded", function () {
-        console.log("Страница расходов загружена");
-
-        if (typeof API === "undefined") {
-          console.error("API не загружен!");
-          Toast.show("Ошибка загрузки API", "error");
-          return;
-        }
-
-        loadProjectsForFilters();
-        loadExpenses();
-        setupFilters();
-      });
-
-      let currentExpenseId = null;
-
-      async function loadProjectsForFilters() {
-        try {
-          console.log("Загрузка проектов для фильтров...");
-          const result = await API.get("/projects");
-          console.log("Проекты загружены:", result);
-
-          if (result.success && result.data) {
-            const filter = document.getElementById("expenseProjectFilter");
-            const modal = document.getElementById("expenseProject");
-
-            if (filter) {
-              let options = '<option value="">Все проекты</option>';
-              result.data.forEach((p) => {
-                options += `<option value="${p.project_id}">${p.project_name}</option>`;
-              });
-              filter.innerHTML = options;
-            }
-
-            if (modal) {
-              let options = '<option value="">Выберите проект</option>';
-              result.data.forEach((p) => {
-                options += `<option value="${p.project_id}">${p.project_name}</option>`;
-              });
-              modal.innerHTML = options;
-            }
-          }
-        } catch (error) {
-          console.error("Ошибка загрузки проектов:", error);
-          Toast.show("Ошибка загрузки проектов", "error");
-        }
-      }
-
-      async function loadExpenses() {
-        try {
-          console.log("Загрузка расходов...");
-
-          const projectFilter =
-            document.getElementById("expenseProjectFilter")?.value || "";
-          const statusFilter =
-            document.getElementById("expenseStatusFilter")?.value || "";
-
-          let url = "/expenses";
-          const params = [];
-          if (projectFilter) params.push(`project_id=${projectFilter}`);
-          if (statusFilter) params.push(`payment_status=${statusFilter}`);
-          if (params.length) url += "?" + params.join("&");
-
-          console.log("URL запроса:", url);
-
-          const result = await API.get(url);
-          console.log("Расходы загружены:", result);
-
-          if (!result.success) {
-            throw new Error(result.error || "Ошибка загрузки");
-          }
-
-          renderExpenses(result.data || []);
-          updateTotals(result.data || []);
-        } catch (error) {
-          console.error("Ошибка загрузки расходов:", error);
-          Toast.show("Ошибка загрузки расходов", "error");
-
-          const tbody = document.querySelector("#expensesTable tbody");
-          if (tbody) {
-            tbody.innerHTML = `
-            <tr>
-              <td colspan="7" style="text-align: center; padding: 3rem; color: var(--text-muted);">
-                <i class="fas fa-exclamation-circle" style="font-size: 2rem; margin-bottom: 1rem; display: block;"></i>
-                Ошибка загрузки данных
-              </td>
-            </tr>
-          `;
-          }
-        }
-      }
-
-      function renderExpenses(expenses) {
-        const tbody = document.querySelector("#expensesTable tbody");
-        if (!tbody) return;
-
-        if (!expenses || expenses.length === 0) {
-          tbody.innerHTML = `
-          <tr>
-            <td colspan="7" style="text-align: center; padding: 3rem; color: var(--text-muted);">
-              <i class="fas fa-file-invoice-dollar" style="font-size: 2rem; margin-bottom: 1rem; display: block;"></i>
-              Нет расходов
-            </td>
-          </tr>
-        `;
-          return;
-        }
-
-        tbody.innerHTML = expenses
-          .map((e) => {
-            const statusClass =
-              e.payment_status === "paid" ? "paid" : "pending";
-            const statusText =
-              e.payment_status === "paid" ? "Оплачено" : "Ожидает";
-
-            return `
-          <tr>
-            <td>${Format.date(e.expense_date)}</td>
-            <td>${e.project_name || "-"}</td>
-            <td>${getExpenseTypeText(e.expense_type)}</td>
-            <td>${e.description || "-"}</td>
-            <td><strong>${Format.currency(e.amount)}</strong></td>
-            <td><span class="status ${statusClass}">${statusText}</span></td>
-            <td>
-              <div class="actions">
-                <button class="action-btn" onclick="deleteExpense(${e.expense_id})" title="Удалить">
-                  <i class="fas fa-trash"></i>
-                </button>
-              </div>
-            </td>
-          </tr>
-        `;
-          })
-          .join("");
-      }
-
-      function getExpenseTypeText(type) {
-        const types = {
-          hosting: "Хостинг",
-          domain: "Домен",
-          ssl: "SSL",
-          development: "Разработка",
-          design: "Дизайн",
-          other: "Другое",
-        };
-        return types[type] || type || "-";
-      }
-
-      function updateTotals(expenses) {
-        let total = 0,
-          paid = 0,
-          pending = 0;
-
-        expenses.forEach((e) => {
-          const amount = parseFloat(e.amount) || 0;
-          total += amount;
-          if (e.payment_status === "paid") paid += amount;
-          else pending += amount;
-        });
-
-        const totalEl = document.getElementById("totalAmount");
-        const paidEl = document.getElementById("paidAmount");
-        const pendingEl = document.getElementById("pendingAmount");
-
-        if (totalEl) totalEl.textContent = Format.currency(total);
-        if (paidEl) paidEl.textContent = Format.currency(paid);
-        if (pendingEl) pendingEl.textContent = Format.currency(pending);
-      }
-
-      function setupFilters() {
-        const projectFilter = document.getElementById("expenseProjectFilter");
-        const statusFilter = document.getElementById("expenseStatusFilter");
-
-        if (projectFilter) {
-          projectFilter.addEventListener("change", loadExpenses);
-        }
-
-        if (statusFilter) {
-          statusFilter.addEventListener("change", loadExpenses);
-        }
-      }
-
-      function showExpenseModal() {
-        document.getElementById("expenseForm").reset();
-        document.getElementById("expenseModalTitle").textContent =
-          "Добавить расход";
-
-        const today = new Date().toISOString().split("T")[0];
-        document.getElementById("expenseDate").value = today;
-
-        openModal("expenseModal");
-      }
-
-      async function saveExpense(event) {
-        event.preventDefault();
-
-        const data = {
-          project_id: document.getElementById("expenseProject").value,
-          expense_type: document.getElementById("expenseType").value,
-          amount: parseFloat(document.getElementById("expenseAmount").value),
-          expense_date: document.getElementById("expenseDate").value,
-          description:
-            document.getElementById("expenseDescription").value || null,
-          payment_status: document.getElementById("expensePaymentStatus").value,
-          invoice_number:
-            document.getElementById("expenseInvoiceNumber").value || null,
-        };
-
-        if (!data.project_id) {
-          Toast.show("Выберите проект", "error");
-          return;
-        }
-        if (!data.expense_type) {
-          Toast.show("Выберите тип расхода", "error");
-          return;
-        }
-        if (!data.amount || data.amount <= 0) {
-          Toast.show("Введите корректную сумму", "error");
-          return;
-        }
-
-        try {
-          const result = await API.post("/expenses", data);
-
-          if (result.success) {
-            Toast.show("Расход добавлен", "success");
-            closeModal("expenseModal");
-            loadExpenses();
-            loadProjectsForFilters();
-          } else {
-            throw new Error(result.error || "Ошибка сохранения");
-          }
-        } catch (error) {
-          console.error("Ошибка сохранения расхода:", error);
-          Toast.show("Ошибка сохранения: " + error.message, "error");
-        }
-      }
-
-      function deleteExpense(id) {
-        currentExpenseId = id;
-        document.getElementById("confirmMessage").textContent =
-          "Удалить этот расход?";
-        document.getElementById("confirmAction").onclick = confirmDelete;
-        openModal("confirmModal");
-      }
-
-      async function confirmDelete() {
-        if (!currentExpenseId) return;
-
-        try {
-          const result = await API.delete(`/expenses/${currentExpenseId}`);
-
-          if (result.success) {
-            Toast.show("Расход удалён", "success");
-            closeModal("confirmModal");
-            loadExpenses();
-            loadProjectsForFilters();
-          } else {
-            throw new Error(result.error || "Ошибка удаления");
-          }
-        } catch (error) {
-          console.error("Ошибка удаления расхода:", error);
-          Toast.show("Ошибка удаления", "error");
-          closeModal("confirmModal");
-        }
-      }
-    </script>
-  </body>
+    <div id="toast"></div>
+  </div>
+  <script src="/js/utils.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/expenses.js"></script>
+  <script src="/js/main.js"></script>
+</body>
 </html>

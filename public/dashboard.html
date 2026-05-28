@@ -1,328 +1,40 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Дашборд | РЖД-ТехСервис</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
-    />
-    <link rel="stylesheet" href="/style.css" />
-  </head>
-  <body>
-    <div class="app">
-      <header class="header">
-        <a href="/" class="logo">
-          <div class="logo-mark"></div>
-          <span class="logo-text">РЖД-ТС</span>
-        </a>
-
-        <nav class="nav">
-          <a href="/dashboard.html" class="nav-item active">Дашборд</a>
-          <a href="/projects.html" class="nav-item">Проекты</a>
-          <a href="/customers.html" class="nav-item">Клиенты</a>
-          <a href="/tasks.html" class="nav-item">Задачи</a>
-          <a href="/expenses.html" class="nav-item">Расходы</a>
-          <a href="/websites.html" class="nav-item">Сайты</a>
-          <a href="#" class="nav-item" onclick="logout()">Выйти</a>
-        </nav>
-      </header>
-
-      <main class="main">
-        <h2 style="margin-bottom: 2rem">Панель управления</h2>
-
-        <div class="grid">
-          <div class="card">
-            <div class="card-header">
-              <div class="card-icon"></div>
-              <div class="card-title">Активные проекты</div>
-            </div>
-            <div class="card-value" id="activeProjects">0</div>
-          </div>
-
-          <div class="card">
-            <div class="card-header">
-              <div class="card-icon"></div>
-              <div class="card-title">Клиенты</div>
-            </div>
-            <div class="card-value" id="totalCustomers">0</div>
-          </div>
-
-          <div class="card">
-            <div class="card-header">
-              <div class="card-icon"></div>
-              <div class="card-title">Задачи в работе</div>
-            </div>
-            <div class="card-value" id="pendingTasks">0</div>
-          </div>
-
-          <div class="card">
-            <div class="card-header">
-              <div class="card-icon"></div>
-              <div class="card-title">SSL истекает</div>
-            </div>
-            <div class="card-value" id="expiringSSL">0</div>
-          </div>
-        </div>
-
-        <div style="margin-top: 3rem">
-          <h3 style="margin-bottom: 1.5rem">Активные проекты</h3>
-          <div class="table-wrapper">
-            <table class="table">
-              <thead>
-                <tr>
-                  <th>Проект</th>
-                  <th>Клиент</th>
-                  <th>Менеджер</th>
-                  <th>Начало</th>
-                  <th>Окончание</th>
-                  <th>Дней осталось</th>
-                </tr>
-              </thead>
-              <tbody id="activeProjectsTable">
-                <tr>
-                  <td colspan="6" style="text-align: center; padding: 3rem">
-                    <div class="spinner" style="margin: 0 auto"></div>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div style="margin-top: 3rem">
-          <h3 style="margin-bottom: 1.5rem">Истекающие SSL сертификаты</h3>
-          <div class="table-wrapper">
-            <table class="table">
-              <thead>
-                <tr>
-                  <th>Домен</th>
-                  <th>Проект</th>
-                  <th>Клиент</th>
-                  <th>Истекает</th>
-                  <th>Дней</th>
-                  <th>Приоритет</th>
-                </tr>
-              </thead>
-              <tbody id="sslTable">
-                <tr>
-                  <td colspan="6" style="text-align: center; padding: 3rem">
-                    <div class="spinner" style="margin: 0 auto"></div>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div style="margin-top: 3rem">
-          <h3 style="margin-bottom: 1.5rem">Статистика задач</h3>
-          <div class="table-wrapper">
-            <table class="table">
-              <thead>
-                <tr>
-                  <th>Сотрудник</th>
-                  <th>Всего задач</th>
-                  <th>Завершено</th>
-                  <th>В работе</th>
-                  <th>Ср. время (ч)</th>
-                </tr>
-              </thead>
-              <tbody id="taskStatsTable">
-                <tr>
-                  <td colspan="5" style="text-align: center; padding: 3rem">
-                    <div class="spinner" style="margin: 0 auto"></div>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </main>
-
-      <footer style="border-top: var(--border-light); padding: 2rem">
-        <div
-          style="
-            max-width: 1400px;
-            margin: 0 auto;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-          "
-        >
-          <div style="color: var(--text-muted)">© 2026 ООО "РЖД-ТехСервис"</div>
-          <div>
-            <span class="badge">v2.0</span>
-          </div>
-        </div>
-      </footer>
-
-      <div class="toast" id="toast" style="display: none"></div>
-    </div>
-
-    <script src="/script.js"></script>
-    <script>
-      document.addEventListener("DOMContentLoaded", async function () {
-        console.log("Дашборд загружен");
-        await loadDashboardData();
-      });
-
-      async function loadDashboardData() {
-        try {
-          console.log("Загрузка данных дашборда...");
-
-          const stats = await API.get("/dashboard/stats");
-          console.log("Статистика:", stats);
-
-          if (stats.success) {
-            document.getElementById("activeProjects").textContent =
-              stats.data.activeProjects || 0;
-            document.getElementById("totalCustomers").textContent =
-              stats.data.totalCustomers || 0;
-            document.getElementById("pendingTasks").textContent =
-              stats.data.pendingTasks || 0;
-            document.getElementById("expiringSSL").textContent =
-              stats.data.expiringSSL || 0;
-          }
-
-          await loadActiveProjects();
-          await loadExpiringSSL();
-          await loadTaskStatistics();
-        } catch (error) {
-          console.error("Ошибка загрузки дашборда:", error);
-          Toast.show("Ошибка загрузки данных", "error");
-        }
-      }
-
-      async function loadActiveProjects() {
-        try {
-          const projects = await API.get("/active-projects");
-          console.log("Активные проекты:", projects);
-
-          const projectsTable = document.getElementById("activeProjectsTable");
-          if (!projectsTable) return;
-
-          if (projects.success && projects.data && projects.data.length > 0) {
-            projectsTable.innerHTML = projects.data
-              .slice(0, 5)
-              .map((p) => {
-                const daysClass = p.days_remaining < 7 ? "text-danger" : "";
-                return `
-              <tr>
-                <td><strong>${p.project_name || "Без названия"}</strong></td>
-                <td>${p.company_name || "-"}</td>
-                <td>${p.manager || "-"}</td>
-                <td>${Format.date(p.start_date)}</td>
-                <td>${Format.date(p.end_date) || "-"}</td>
-                <td class="${daysClass}"><strong>${p.days_remaining || 0}</strong> дн.</td>
-              </tr>
-            `;
-              })
-              .join("");
-          } else {
-            projectsTable.innerHTML =
-              '<tr><td colspan="6" class="text-center text-muted">Нет активных проектов</td></tr>';
-          }
-        } catch (error) {
-          console.error("Ошибка загрузки активных проектов:", error);
-        }
-      }
-
-      async function loadExpiringSSL() {
-        try {
-          const ssl = await API.get("/websites/expiring-ssl");
-          console.log("SSL сертификаты:", ssl);
-
-          const sslTable = document.getElementById("sslTable");
-          if (!sslTable) return;
-
-          if (ssl.success && ssl.data && ssl.data.length > 0) {
-            sslTable.innerHTML = ssl.data
-              .slice(0, 5)
-              .map((s) => {
-                const statusClass =
-                  s.days_until_expiry < 7
-                    ? "critical"
-                    : s.days_until_expiry < 30
-                      ? "warning"
-                      : "";
-                const statusText =
-                  s.days_until_expiry < 7
-                    ? "Критично"
-                    : s.days_until_expiry < 30
-                      ? "Внимание"
-                      : "Норма";
-
-                return `
-              <tr>
-                <td><strong>${s.domain_name || "-"}</strong></td>
-                <td>${s.project_name || "-"}</td>
-                <td>${s.company_name || "-"}</td>
-                <td>${Format.date(s.ssl_expiry_date)}</td>
-                <td class="${s.days_until_expiry < 7 ? "text-danger" : ""}">${s.days_until_expiry || 0}</td>
-                <td><span class="status ${statusClass}">${statusText}</span></td>
-              </tr>
-            `;
-              })
-              .join("");
-          } else {
-            sslTable.innerHTML =
-              '<tr><td colspan="6" class="text-center text-muted">Нет истекающих сертификатов</td></tr>';
-          }
-        } catch (error) {
-          console.error("Ошибка загрузки SSL:", error);
-        }
-      }
-
-      async function loadTaskStatistics() {
-        try {
-          const taskStats = await API.get("/task-statistics");
-          console.log("Статистика задач:", taskStats);
-
-          const taskStatsTable = document.getElementById("taskStatsTable");
-          if (!taskStatsTable) return;
-
-          if (
-            taskStats.success &&
-            taskStats.data &&
-            taskStats.data.length > 0
-          ) {
-            taskStatsTable.innerHTML = taskStats.data
-              .map((t) => {
-                const avgHours = t.avg_completion_hours
-                  ? parseFloat(t.avg_completion_hours).toFixed(1)
-                  : "-";
-                return `
-              <tr>
-                <td><strong>${t.employee_name || "Не назначен"}</strong></td>
-                <td>${t.total_tasks || 0}</td>
-                <td>${t.completed_tasks || 0}</td>
-                <td>${t.in_progress_tasks || 0}</td>
-                <td>${avgHours !== "-" ? avgHours + " ч" : "-"}</td>
-              </tr>
-            `;
-              })
-              .join("");
-          } else {
-            taskStatsTable.innerHTML =
-              '<tr><td colspan="5" class="text-center text-muted">Нет данных о задачах</td></tr>';
-          }
-        } catch (error) {
-          console.error("Ошибка загрузки статистики задач:", error);
-          const taskStatsTable = document.getElementById("taskStatsTable");
-          if (taskStatsTable) {
-            taskStatsTable.innerHTML =
-              '<tr><td colspan="5" class="text-center text-muted">Ошибка загрузки данных</td></tr>';
-          }
-        }
-      }
-    </script>
-  </body>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Дашборд | РЖД-ТехСервис</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="header"></header>
+    <main class="main">
+      <h2 style="margin-bottom: 1.5rem; font-size: 24px;">Панель управления</h2>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-title">Активные проекты</div><div class="stat-value" id="activeProjects">0</div></div>
+        <div class="stat-card"><div class="stat-title">Всего проектов</div><div class="stat-value" id="totalProjects">0</div></div>
+        <div class="stat-card"><div class="stat-title">Клиенты</div><div class="stat-value" id="totalCustomers">0</div></div>
+        <div class="stat-card"><div class="stat-title">Сотрудники</div><div class="stat-value" id="totalEmployees">0</div></div>
+        <div class="stat-card"><div class="stat-title">Активных сотрудников</div><div class="stat-value" id="activeEmployees">0</div></div>
+        <div class="stat-card"><div class="stat-title">Задачи в работе</div><div class="stat-value" id="pendingTasks">0</div></div>
+        <div class="stat-card"><div class="stat-title">Завершённые задачи</div><div class="stat-value" id="completedTasks">0</div></div>
+        <div class="stat-card"><div class="stat-title">Всего расходов</div><div class="stat-value" id="totalExpenses">0 ₽</div></div>
+        <div class="stat-card"><div class="stat-title">Оплачено расходов</div><div class="stat-value" id="paidExpenses">0 ₽</div></div>
+      </div>
+      <div class="cards-grid">
+        <div class="section-card"><div class="section-header"><h3><i class="fas fa-chart-line"></i> Активные проекты</h3></div><div class="table-wrapper"><table class="table" id="recentProjectsTable"><thead><tr><th>Проект</th><th>Клиент</th><th>Статус</th><th></th></tr></thead><tbody><tr><td colspan="4" class="empty-state"><div class="spinner"></div></td></tr></tbody></table></div></div>
+        <div class="section-card"><div class="section-header"><h3><i class="fas fa-users"></i> Сотрудники</h3></div><div class="table-wrapper"><table class="table" id="employeesTable"><thead><tr><th>Сотрудник</th><th>Должность</th><th>Отдел</th></tr></thead><tbody><tr><td colspan="3" class="empty-state"><div class="spinner"></div></td></tr></tbody></table></div></div>
+        <div class="section-card"><div class="section-header"><h3><i class="fas fa-tasks"></i> Последние задачи</h3></div><div class="table-wrapper"><table class="table" id="recentTasksTable"><thead><tr><th>Задача</th><th>Проект</th><th>Статус</th><th></th></tr></thead><tbody><tr><td colspan="4" class="empty-state"><div class="spinner"></div></td></tr></tbody></table></div></div>
+      </div>
+    </main>
+    <div id="toast"></div>
+  </div>
+  <script src="/js/utils.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/dashboard.js"></script>
+  <script src="/js/main.js"></script>
+</body>
 </html>

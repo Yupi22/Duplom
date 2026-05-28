@@ -5,18 +5,8 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "nodemon server.js",
-    "init-db": "node -e \"require('./server.js').initializeDatabase()\""
+    "dev": "nodemon server.js"
   },
-  "keywords": [
-    "rzd",
-    "techservice",
-    "accounting",
-    "mysql",
-    "crm"
-  ],
-  "author": "ООО РЖД-ТехСервис",
-  "license": "MIT",
   "dependencies": {
     "bcrypt": "^5.1.1",
     "cookie-parser": "^1.4.7",
@@ -28,8 +18,5 @@
   },
   "devDependencies": {
     "nodemon": "^3.0.2"
-  },
-  "engines": {
-    "node": ">=18.0.0"
   }
 }
